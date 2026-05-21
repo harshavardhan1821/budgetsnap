@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlueHorizon | Personal Budget Tracker</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- App Container -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-icon">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <span class="logo-text">BlueHorizon</span>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <a href="#" class="menu-item active" data-tab="dashboard" id="tab-btn-dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="menu-item" data-tab="transactions" id="tab-btn-transactions">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Transactions</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="user-info">
+            <span class="user-name">Guest User</span>
+            <span class="user-role">Personal Plan</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Navigation Bar -->
+    <header class="mobile-nav">
+      <div class="mobile-brand">
+        <i class="fa-solid fa-wallet logo-icon-sm"></i>
+        <span>BlueHorizon</span>
+      </div>
+      <button class="menu-toggle" id="menu-toggle-btn" aria-label="Toggle Navigation">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </header>
+
+    <!-- Mobile Drawer Overlay -->
+    <div class="mobile-drawer" id="mobile-drawer">
+      <div class="drawer-header">
+        <span class="drawer-title">Menu</span>
+        <button class="drawer-close" id="drawer-close-btn">&times;</button>
+      </div>
+      <nav class="drawer-menu">
+        <a href="#" class="drawer-item active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="drawer-item" data-tab="transactions">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Transactions</span>
+        </a>
+      </nav>
+    </div>
+    
+    <!-- Main Content Shell -->
+    <main class="main-content">
+      <!-- Top Action Bar -->
+      <header class="top-bar">
+        <div class="page-title-area">
+          <h1 id="page-title">Dashboard</h1>
+          <p class="subtitle" id="page-subtitle">Welcome back! Here is your financial overview.</p>
+        </div>
+        <div class="action-area">
+          <span class="current-date" id="date-display">Thursday, May 21, 2026</span>
+          <button class="btn btn-primary" id="open-add-modal-btn">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add Transaction</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="view-viewport">
+        
+        <!-- DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view-pane active">
+          <!-- Summary Cards Grid -->
+          <div class="stats-grid">
+            <!-- Balance Card -->
+            <div class="card card-stats card-balance">
+              <div class="card-glow"></div>
+              <div class="card-header-stats">
+                <span class="stat-label">Total Balance</span>
+                <div class="stat-icon-wrapper icon-balance">
+                  <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+              </div>
+              <div class="stat-value" id="total-balance">$0.00</div>
+              <div class="stat-trend">
+                <span class="trend-indicator text-neutral">
+                  <i class="fa-solid fa-info-circle"></i> Live Net Value
+                </span>
+              </div>
+            </div>
+
+            <!-- Income Card -->
+            <div class="card card-stats card-income">
+              <div class="card-glow"></div>
+              <div class="card-header-stats">
+                <span class="stat-label">Total Income</span>
+                <div class="stat-icon-wrapper icon-income">
+                  <i class="fa-solid fa-arrow-trend-up"></i>
+                </div>
+              </div>
+              <div class="stat-value text-success" id="total-income">$0.00</div>
+              <div class="stat-trend text-success">
+                <i class="fa-solid fa-circle-up"></i> All-time earnings
+              </div>
+            </div>
+
+            <!-- Expense Card -->
+            <div class="card card-stats card-expense">
+              <div class="card-glow"></div>
+              <div class="card-header-stats">
+                <span class="stat-label">Total Expense</span>
+                <div class="stat-icon-wrapper icon-expense">
+                  <i class="fa-solid fa-arrow-trend-down"></i>
+                </div>
+              </div>
+              <div class="stat-value text-danger" id="total-expense">$0.00</div>
+              <div class="stat-trend text-danger">
+                <i class="fa-solid fa-circle-down"></i> All-time spending
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Layout Grid -->
+          <div class="charts-layout">
+            <!-- Main Monthly Chart -->
+            <div class="card chart-card flex-2">
+              <h3 class="card-title">Monthly Cash Flow</h3>
+              <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+              </div>
+            </div>
+            
+            <!-- Side Charts (Expense category + Income vs Expense) -->
+            <div class="card chart-card flex-1">
+              <h3 class="card-title">Expense Categories</h3>
+              <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card chart-card flex-1">
+              <h3 class="card-title">Income vs Expense</h3>
+              <div class="chart-container">
+                <canvas id="ratioChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity Row -->
+          <div class="dashboard-row">
+            <div class="card full-width">
+              <div class="card-header-row">
+                <h3 class="card-title">Recent Transactions</h3>
+                <button class="btn btn-text" id="view-all-recent-btn">View All <i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <div class="table-responsive">
+                <table class="transaction-table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Category</th>
+                      <th>Date</th>
+                      <th>Type</th>
+                      <th class="text-right">Amount</th>
+                      <th class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-transactions-list">
+                    <!-- Dynamic rendering -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRANSACTIONS VIEW -->
+        <section id="view-transactions" class="view-pane">
+          <div class="transactions-view-container">
+            
+            <!-- Filters Toolbar -->
+            <div class="card filter-card">
+              <div class="filter-grid">
+                <!-- Search -->
+                <div class="filter-item search-box-wrapper">
+                  <label for="search-input" class="filter-label">Search Transactions</label>
+                  <div class="search-input-container">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search by description or vendor...">
+                  </div>
+                </div>
+
+                <!-- Type Filter -->
+                <div class="filter-item">
+                  <label for="filter-type" class="filter-label">Transaction Type</label>
+                  <select id="filter-type" class="form-select">
+                    <option value="all">All Types</option>
+                    <option value="income">Income Only</option>
+                    <option value="expense">Expense Only</option>
+                  </select>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="filter-item">
+                  <label for="filter-category" class="filter-label">Category</label>
+                  <select id="filter-category" class="form-select">
+                    <option value="all">All Categories</option>
+                    <!-- Populated dynamically via JS to match current categories -->
+                  </select>
+                </div>
+
+                <!-- Reset Filters -->
+                <div class="filter-item flex-end">
+                  <button class="btn btn-secondary full-width" id="reset-filters-btn">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> Reset Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detailed Transactions Table Card -->
+            <div class="card list-card">
+              <div class="card-header-row">
+                <h3 class="card-title">Transaction Ledger</h3>
+                <span class="count-badge" id="ledger-count">0 Transactions</span>
+              </div>
+              <div class="table-responsive">
+                <table class="transaction-table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Category</th>
+                      <th>Date</th>
+                      <th>Type</th>
+                      <th class="text-right">Amount</th>
+                      <th class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="full-transactions-list">
+                    <!-- Dynamic rendering -->
+                  </tbody>
+                </table>
+              </div>
+              
+              <!-- Empty State -->
+              <div class="empty-state hidden" id="empty-state-view">
+                <div class="empty-icon-wrapper">
+                  <i class="fa-regular fa-folder-open"></i>
+                </div>
+                <h4>No transactions found</h4>
+                <p>Try refining your search filters or add a new transaction to get started.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- ADD TRANSACTION MODAL -->
+    <div class="modal-overlay" id="add-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-action-title">Add Transaction</h3>
+          <button class="modal-close-btn" id="close-modal-btn">&times;</button>
+        </div>
+        <form id="transaction-form" autocomplete="off">
+          <div class="modal-body">
+            
+            <!-- Type Switcher (Income / Expense Segmented Control) -->
+            <div class="form-group">
+              <label class="form-label">Transaction Type</label>
+              <div class="segmented-control">
+                <input type="radio" id="type-expense" name="transaction-type" value="expense" checked>
+                <label for="type-expense" class="control-label label-expense">Expense</label>
+
+                <input type="radio" id="type-income" name="transaction-type" value="income">
+                <label for="type-income" class="control-label label-income">Income</label>
+                
+                <div class="control-indicator"></div>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <div class="form-group">
+              <label for="tx-title" class="form-label">Title / Description</label>
+              <input type="text" id="tx-title" class="form-control" placeholder="e.g., Grocery Shopping" required>
+            </div>
+
+            <!-- Amount & Date (2 Column Layout) -->
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="tx-amount" class="form-label">Amount ($)</label>
+                <input type="number" id="tx-amount" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+              </div>
+              <div class="form-group flex-1">
+                <label for="tx-date" class="form-label">Date</label>
+                <input type="date" id="tx-date" class="form-control" required>
+              </div>
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+              <label for="tx-category" class="form-label">Category</label>
+              <select id="tx-category" class="form-control" required>
+                <!-- Populated dynamically based on Expense or Income choice -->
+              </select>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancel-modal-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="save-tx-btn">Save Transaction</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Application Logic Scripts -->
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
